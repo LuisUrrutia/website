@@ -10,14 +10,7 @@ updates:
       default-days: 7
       semver-major-days: 7
     ignore:
-      # These releases require Node 24 and ship invalid #/ imports.
-      # Keep gzip/Brotli on 1.x. Owner: @LuisUrrutia. Review by 2026-11-08.
-      - dependency-name: "astro-compressor"
-        versions:
-          - "2.0.0"
-          - "2.0.1"
-      # @astrojs/check 0.9.10 supports TypeScript 5 and 6 only.
-      # Owner: @LuisUrrutia. Review by 2026-11-28 or when its peer range expands.
+      # Revisit when @astrojs/check and Volar support TypeScript 7.
       - dependency-name: "typescript"
         update-types:
           - "version-update:semver-major"
@@ -59,9 +52,8 @@ updates:
       release:
         applies-to: "version-updates"
         patterns:
-          - "@semantic-release/*"
           - "badge-maker"
-          - "semantic-release"
+          - "git-cliff"
         update-types:
           - "minor"
           - "patch"

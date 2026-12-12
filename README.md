@@ -71,7 +71,7 @@
 | Workflow   | Description                                             |
 | ---------- | ------------------------------------------------------- |
 | Verify     | Lint, type check, format check, tests, and build on PRs |
-| Release    | Semantic-release with Cloudflare Pages deployment       |
+| Release    | git-cliff, GitHub CLI, Cloudflare Pages                 |
 | CodeQL     | Security vulnerability scanning                         |
 | Lighthouse | Performance and accessibility audits (>= 90%)           |
 | Commitlint | Validates conventional commit format                    |
@@ -82,6 +82,7 @@
 ### Prerequisites
 
 - [Bun](https://bun.sh/) >= 1.3
+- [Node.js](https://nodejs.org/) 24.14+ (24.x) or >= 26.0.0
 
 ### Installation
 

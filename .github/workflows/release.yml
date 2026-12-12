@@ -21,12 +21,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write # Publish GitHub releases and tags
-      issues: write # Add semantic-release comments to included issues
-      pull-requests: write # Add semantic-release comments to included pull requests
     outputs:
-      new-release-published: ${{ steps.release.outputs.new-release-published }}
-      new-release-version: ${{ steps.release.outputs.new-release-version }}
-      new-release-tag: ${{ steps.release.outputs.new-release-tag }}
+      tag: ${{ steps.plan.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,7 +33,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 26
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -47,24 +43,51 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Release
-        id: release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bunx --no-install semantic-release
+      - name: Calculate release tag and notes
+        id: plan
+        shell: bash
+        run: |
+          tag=$(bunx --no-install git-cliff --no-exec --unreleased --bumped-version)
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            printf 'Invalid release tag: %s\n' "$tag" >&2
+            exit 1
+          fi
+          # git-cliff returns the current tag when no commit warrants a release.
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "No release since $tag."
+            exit 0
+          fi
+          bunx --no-install git-cliff --no-exec --unreleased --tag "$tag" --output "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        if: steps.plan.outputs.tag != ''
+        run: bun run build
 
       - name: Upload build artifact
-        if: steps.release.outputs.new-release-published == 'true'
+        if: steps.plan.outputs.tag != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist-${{ steps.release.outputs.new-release-version }}
+          name: dist-${{ steps.plan.outputs.tag }}
           path: dist/
+          if-no-files-found: error
           retention-days: 7
+
+      - name: Publish GitHub release
+        if: steps.plan.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          : "${GH_TOKEN:?Missing GitHub Actions token}"
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes.md"
 
   deploy:
     name: Deploy
     needs: release
-    if: needs.release.outputs.new-release-published == 'true'
+    if: needs.release.outputs.tag != ''
     runs-on: ubicloud-standard-2
     timeout-minutes: 10
     permissions: {}
@@ -75,7 +98,7 @@ jobs:
       - name: Download build artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist-${{ needs.release.outputs.new-release-version }}
+          name: dist-${{ needs.release.outputs.tag }}
           path: dist/
 
       - name: Deploy to Cloudflare Pages
@@ -161,7 +184,7 @@ jobs:
         env:
           BADGE_DIR: ${{ runner.temp }}/lighthouse-badges
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.release.outputs.new-release-tag }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
           REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
@@ -206,7 +229,7 @@ jobs:
         env:
           BADGE_DIR: ${{ runner.temp }}/lighthouse-badges
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.release.outputs.new-release-tag }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
           REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
