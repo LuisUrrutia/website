@@ -17,6 +17,9 @@ trim = true
 tag_pattern = '^v[0-9]+\.[0-9]+\.[0-9]+$'
 conventional_commits = true
 filter_unconventional = true
+commit_preprocessors = [
+  { pattern = '^Revert "(.+)"(\n\nThis reverts commit [0-9a-f]{40}[.,])', replace = 'revert: $1$2' },
+]
 commit_parsers = [
   { field = "breaking", pattern = "true", group = "Breaking changes" },
   { message = "^feat[(:]", group = "Features" },

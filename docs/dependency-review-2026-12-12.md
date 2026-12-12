@@ -78,9 +78,9 @@ The real site restored all six blog pages. A recursive comparison of the forced 
 
 The initial update reduced 75 advisories to 26, all from npm bundled by the release toolchain. Switching to git-cliff removed that entire dependency path and the temporary local plugin override. A clean install passed both audits. The dependency snapshot contained 604 entries, including platform binaries, with no missing dependency links.
 
-On a push to main, git-cliff calculates a tag from the full Git history. An existing tag skips the build, release and deployment. For a new tag the workflow generates notes, builds the site and uploads the artifact before publishing. GitHub CLI targets the exact commit that produced the artifact. Cloudflare Pages deploys that artifact and Lighthouse attaches the badges to the same release. The job posts no PR comments.
+On a push to main, git-cliff calculates a tag from the full Git history. A standard Git revert of a published change triggers a patch. An unreleased change and its revert cancel each other. An existing tag skips the build, release and deployment. For a new tag the workflow generates notes, builds the site and uploads the artifact before publishing. GitHub CLI targets the exact commit that produced the artifact. Cloudflare Pages deploys that artifact and Lighthouse attaches the badges to the same release. The job posts no PR comments.
 
-To preview the next tag locally, run `bunx --no-install git-cliff --no-exec --unreleased --bumped-version`. To preview notes, run `bunx --no-install git-cliff --no-exec --unreleased --bump`. Replaying the 33 releases in the 2.x series reproduced every tag. The configuration also skipped an already tagged commit and a maintenance-only change.
+To preview the next tag locally, run `bun scripts/release-notes.ts --bumped-version`. To preview notes, run `bun scripts/release-notes.ts --bump`. Replaying the 33 releases in the 2.x series reproduced every tag. The configuration also skipped an already tagged commit and a maintenance-only change.
 
 CI uses Node 26. The site also supports Node 24 from 24.14.0, which added the package import syntax used by astro-compressor. Local builds passed on 24.23.0 and 26.15.0.
 

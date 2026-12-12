@@ -47,7 +47,7 @@ jobs:
         id: plan
         shell: bash
         run: |
-          tag=$(bunx --no-install git-cliff --no-exec --unreleased --bumped-version)
+          tag=$(bun scripts/release-notes.ts --bumped-version)
           if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             printf 'Invalid release tag: %s\n' "$tag" >&2
             exit 1
@@ -57,7 +57,7 @@ jobs:
             echo "No release since $tag."
             exit 0
           fi
-          bunx --no-install git-cliff --no-exec --unreleased --tag "$tag" --output "$RUNNER_TEMP/notes.md"
+          bun scripts/release-notes.ts --tag "$tag" --output "$RUNNER_TEMP/notes.md"
           grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
           printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
 

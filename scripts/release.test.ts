@@ -1,49 +1,68 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { runGitCliff } from "git-cliff";
-import { beforeAll, expect, test } from "vitest";
+import { join, resolve } from "node:path";
+import { beforeEach, expect, test } from "vitest";
 
 let repository: string;
 
-beforeAll(() => {
-	repository = mkdtempSync(join(tmpdir(), "website-release-"));
-	function git(...args: string[]) {
-		execFileSync("git", args, {
-			cwd: repository,
-			env: {
-				PATH: process.env.PATH,
-				GIT_CONFIG_NOSYSTEM: "1",
-				GIT_CONFIG_GLOBAL: "/dev/null",
-			},
-		});
-	}
+function run(command: string, ...args: string[]) {
+	return execFileSync(command, args, {
+		cwd: repository,
+		encoding: "utf8",
+		env: {
+			PATH: process.env.PATH,
+			GIT_CONFIG_NOSYSTEM: "1",
+			GIT_CONFIG_GLOBAL: "/dev/null",
+		},
+		stdio: "pipe",
+	}).trim();
+}
 
-	git("init", "--quiet", "--initial-branch=fixture");
-	git(
-		"-c",
-		"user.name=Test",
-		"-c",
-		"user.email=test@example.com",
-		"commit",
-		"--quiet",
-		"--allow-empty",
-		"-m",
-		"feat: initial site",
+function cliff(...args: string[]) {
+	return run(
+		"bun",
+		resolve("scripts/release-notes.ts"),
+		"--config",
+		resolve("cliff.toml"),
+		...args,
 	);
-	git("tag", "v2.14.5");
+}
+
+beforeEach(() => {
+	repository = mkdtempSync(join(tmpdir(), "website-release-"));
+	run("git", "init", "--quiet", "--initial-branch=fixture");
+	run("git", "config", "user.name", "Test");
+	run("git", "config", "user.email", "test@example.com");
+	writeFileSync(join(repository, "index.html"), "Initial site");
+	run("git", "add", "index.html");
+	run("git", "commit", "-m", "feat: initial site");
+	run("git", "tag", "v2.14.5");
 
 	return () => rmSync(repository, { recursive: true, force: true });
 });
 
-async function cliff(...args: string[]) {
-	const { stdout } = await runGitCliff(
-		["--no-exec", "--repository", repository, "--unreleased", ...args],
-		{ stdio: "pipe" },
-	);
-	return stdout;
-}
+test("reverting a published commit releases a patch", () => {
+	run("git", "revert", "--no-edit", "HEAD");
+
+	expect(cliff("--bumped-version")).toBe("v2.14.6");
+	expect(cliff("--bump")).toContain("### Reverts");
+});
+
+test("an unreleased feature and its revert cancel each other", () => {
+	writeFileSync(join(repository, "index.html"), "New feature");
+	run("git", "commit", "-am", "feat: add a section");
+
+	run("git", "revert", "--no-edit", "HEAD");
+
+	expect(cliff("--bumped-version")).toBe("v2.14.5");
+	run("git", "commit", "--allow-empty", "-m", "fix: restore links");
+	expect(cliff("--bumped-version")).toBe("v2.14.6");
+	const notes = cliff("--bump");
+	expect(notes).toContain("Restore links");
+	expect(notes).not.toContain("section");
+	expect(notes).not.toContain("Reverts");
+});
 
 test.each([
 	["chore(deps): update tooling", "v2.14.5"],
@@ -54,18 +73,18 @@ test.each([
 	["feat: add a section", "v2.15.0"],
 	["refactor!: remove legacy URLs", "v3.0.0"],
 	["chore: migrate assets\n\nBREAKING CHANGE: remove old paths", "v3.0.0"],
-])("%s produces %s", async (message, expected) => {
-	const tag = await cliff("--bumped-version", "--with-commit", message);
+])("%s produces %s", (message, expected) => {
+	const tag = cliff("--bumped-version", "--with-commit", message);
 
 	expect(tag).toBe(expected);
 });
 
-test("rerunning on a published commit keeps the existing tag", async () => {
-	expect(await cliff("--bumped-version")).toBe("v2.14.5");
+test("rerunning on a published commit keeps the existing tag", () => {
+	expect(cliff("--bumped-version")).toBe("v2.14.5");
 });
 
-test("release notes group public changes and omit maintenance", async () => {
-	const notes = await cliff(
+test("release notes group public changes and omit maintenance", () => {
+	const notes = cliff(
 		"--tag",
 		"v2.15.0",
 		"--with-commit",
