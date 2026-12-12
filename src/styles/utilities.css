@@ -5,10 +5,6 @@
  * Component-specific styles should live in their respective components.
  */
 
-@utility scrollbar-gutter-stable {
-	scrollbar-gutter: stable;
-}
-
 .press-feedback {
 	transition-duration: 160ms;
 	transition-property:

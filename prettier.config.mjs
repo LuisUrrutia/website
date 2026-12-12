@@ -6,6 +6,7 @@ import * as prettierPluginOxc from "@prettier/plugin-oxc";
  */
 const config = {
 	astroCompressHTML: "html",
+	tailwindStylesheet: "./src/styles/global.css",
 	plugins: [
 		prettierPluginOxc,
 		"prettier-plugin-astro",
