@@ -154,6 +154,50 @@ test("Spanish routes render without overflow", async ({ page }) => {
 	}
 });
 
+for (const [locale, prefix] of [
+	["en", ""],
+	["es", "/es"],
+]) {
+	test(`the ${locale} feed and blog link to each other`, async ({
+		page,
+		request,
+	}) => {
+		const blog = `${prefix}/blog/`;
+		const feed = `${prefix}/rss.xml`;
+		await page.addInitScript(() => localStorage.setItem("has-visited", "true"));
+
+		await page.goto(blog);
+		const response = await request.get(feed);
+
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+			"href",
+			`https://urrutia.me${blog}`,
+		);
+		await expect(
+			page.locator('link[type="application/rss+xml"]').first(),
+		).toHaveAttribute("href", feed);
+		expect(response.ok()).toBe(true);
+		const channel = await page.evaluate(
+			(xml) => {
+				const doc = new DOMParser().parseFromString(xml, "application/xml");
+				return {
+					language: doc.querySelector("channel > language")?.textContent,
+					link: doc.querySelector("channel > link")?.textContent,
+					self: doc
+						.querySelector('channel > [rel="self"]')
+						?.getAttribute("href"),
+				};
+			},
+			await response.text(),
+		);
+		expect(channel).toEqual({
+			language: locale,
+			link: `https://urrutia.me${blog}`,
+			self: `https://urrutia.me${feed}`,
+		});
+	});
+}
+
 test("article links and screenshots work on the built page", async ({
 	page,
 }) => {
@@ -163,6 +207,12 @@ test("article links and screenshots work on the built page", async ({
 		exact: true,
 	});
 	await expect(link).toHaveCSS("text-decoration-line", "underline");
+	await expect(link).toHaveAttribute("target", "_blank");
+	await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+	await expect(link).toHaveAttribute(
+		"referrerpolicy",
+		"strict-origin-when-cross-origin",
+	);
 	const screenshot = page.getByAltText(
 		"Split terminal showing two branches open simultaneously in separate directories",
 	);
