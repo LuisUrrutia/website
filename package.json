@@ -19,62 +19,50 @@
   },
   "lint-staged": {
     "**/*": "prettier --write --ignore-unknown",
-    "*.{js,ts,jsx,tsx,astro}": "oxlint --type-aware"
+    "*.{js,mjs,ts,jsx,tsx,astro}": "oxlint --type-aware"
   },
   "overrides": {
-    "deepmerge-ts": "8.0.2",
-    "js-yaml": "4.3.2",
-    "nanoid": "3.3.18",
-    "sharp": "0.35.5",
-    "svgo": "4.1.0",
-    "yaml": "2.9.0"
+    "css-what": "8.1.0",
+    "yaml": "2.9.1"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.1.1",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.4",
-    "@playform/compress": "^0.2.5",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "7.3.7",
-    "astro-og-canvas": "^0.13.2",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@playform/compress": "^0.2.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "7.4.14",
+    "astro-og-canvas": "^0.13.3",
     "canvaskit-wasm": "^0.42.0",
-    "sharp": "^0.35.5",
-    "tailwindcss": "^4.3.3"
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
-    "@playwright/test": "1.64.0",
+    "@astrojs/check": "^0.9.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@playwright/test": "1.65.2",
     "@prettier/plugin-oxc": "0.2.4",
-    "@semantic-release/commit-analyzer": "13.0.1",
-    "@semantic-release/exec": "7.1.0",
-    "@semantic-release/github": "12.0.10",
-    "@semantic-release/release-notes-generator": "14.1.1",
-    "astro-compressor": "^1.3.0",
+    "astro-compressor": "^2.0.1",
     "badge-maker": "6.0.0",
+    "git-cliff": "2.14.2",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
-    "oxlint": "^1.93.0",
-    "oxlint-tsgolint": "^7.0.2006",
-    "prettier": "^3.10.1",
+    "lint-staged": "^17.7.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-packagejson": "^3.1.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "semantic-release": "25.0.9",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "bun": ">=1.3",
-    "node": ">=22.12.0"
+    "node": "^24.14.0 || >=26.0.0"
   },
   "x-securityOverrideNotes": {
-    "deepmerge-ts": "Force a patched version until @playform/compress and @playform/pipe stop pinning vulnerable 7.1.5",
-    "js-yaml": "Keep YAML merge processing on the patched 4.x release for Astro and cosmiconfig",
-    "nanoid": "Force the patched 3.x release required by PostCSS instead of vulnerable 3.3.17",
-    "sharp": "Force a patched version until @playform/compress stops pinning vulnerable 0.35.3",
-    "svgo": "Force a patched version until @playform/compress stops pinning vulnerable 4.0.2",
-    "yaml": "Force a patched yaml version because yaml-language-server still pins 2.7.1"
+    "css-what": "Use the patched selector parser until svgo and css-select accept 8.1.0",
+    "yaml": "Keep the recursive merge limit while yaml-language-server pins 2.8.3"
   }
 }

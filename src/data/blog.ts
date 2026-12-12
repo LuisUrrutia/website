@@ -1,3 +1,5 @@
+import { hash } from "node:crypto";
+import type { PaginateFunction } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import {
 	matchesLocale,
@@ -6,6 +8,10 @@ import {
 	getSlugWithoutLocale,
 	type Locale,
 } from "@/i18n";
+import middleware from "@/middleware.ts?raw";
+
+// Astro skips middleware when restoring a cached page.
+const middlewareDigest = hash("sha256", middleware);
 
 /** Number of blog posts to display per page */
 export const POSTS_PER_PAGE = 10;
@@ -30,41 +36,43 @@ export function getBlogPostPath(post: Pick<BlogPost, "id">, locale: Locale) {
 	return getLocalizedPath(`/blog/${getSlugWithoutLocale(post.id)}`, locale);
 }
 
-/**
- * Paginate blog posts for a given locale.
- * Returns paginated posts, current page info, and total pages.
- */
-export async function getPaginatedBlogPosts(
+export async function getBlogPageStaticPaths(
 	locale: Locale,
-	page: number = 1,
-): Promise<{
-	posts: BlogPost[];
-	currentPage: number;
-	totalPages: number;
-}> {
-	const allPosts = await getBlogPosts(locale);
-	const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
-	const start = (page - 1) * POSTS_PER_PAGE;
-	const posts = allPosts.slice(start, start + POSTS_PER_PAGE);
+	paginate: PaginateFunction,
+) {
+	const [posts, alternatePosts] = await Promise.all([
+		getBlogPosts(locale),
+		getBlogPosts(getAlternateLocale(locale)),
+	]);
+	const base = getLocalizedPath("/blog", locale);
+	const pages = paginate(posts, {
+		pageSize: POSTS_PER_PAGE,
+		format: (url) => (url === base ? base : url.replace(base, `${base}page/`)),
+	});
+	const pageUrls = pages.map(({ props }) => props.page.url.current);
 
-	return { posts, currentPage: page, totalPages };
-}
+	return pages.map(({ props: { page } }) => {
+		const hasAlternate =
+			page.currentPage === 1 || page.start < alternatePosts.length;
+		const entries = page.data.map(({ id, data }) => [
+			id,
+			data.title,
+			data.category,
+			data.date,
+		]);
 
-/**
- * Generate static paths for paginated blog pages (page 2+).
- */
-export async function getBlogPageStaticPaths(locale: Locale) {
-	const { totalPages } = await getPaginatedBlogPosts(locale);
-
-	return Promise.all(
-		Array.from({ length: Math.max(totalPages - 1, 0) }, async (_, i) => {
-			const page = i + 2;
-			return {
-				params: { page: String(page) },
-				props: await getPaginatedBlogPosts(locale, page),
-			};
-		}),
-	);
+		return {
+			// format() changes links only. The rest parameter must match the published URL.
+			params: { page: page.url.current.slice(base.length, -1) || undefined },
+			props: { page, pageUrls, hasAlternate },
+			cacheKey: JSON.stringify([
+				middlewareDigest,
+				pageUrls,
+				hasAlternate,
+				entries,
+			]),
+		};
+	});
 }
 
 /**
@@ -87,6 +95,10 @@ export async function getBlogPostStaticPaths(locale: Locale) {
 		return {
 			params: { slug: getSlugWithoutLocale(post.id) },
 			props: { post, translatedPost },
+			cacheKey:
+				post.digest == null
+					? undefined
+					: JSON.stringify([middlewareDigest, post.digest, translatedPost?.id]),
 		};
 	});
 }

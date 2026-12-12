@@ -1,0 +1,32 @@
+[changelog]
+header = ""
+body = """
+{%- for group, commits in commits | group_by(attribute="group") %}
+### {{ group }}
+{% for commit in commits %}
+- {% if commit.scope %}**{{ commit.scope }}** {% endif %}{{ commit.message | upper_first }}{% if commit.id %} ({{ commit.id | truncate(length=7, end="") }}){% endif %}
+{%- if commit.breaking_description and commit.breaking_description != commit.message %}
+  {{ commit.breaking_description }}
+{%- endif %}
+{%- endfor %}
+{% endfor -%}
+"""
+trim = true
+
+[git]
+tag_pattern = '^v[0-9]+\.[0-9]+\.[0-9]+$'
+conventional_commits = true
+filter_unconventional = true
+commit_preprocessors = [
+  { pattern = '^Revert "(.+)"(\n\nThis reverts commit [0-9a-f]{40}[.,])', replace = 'revert: $1$2' },
+  { pattern = '^Reapply "(.+)"(\n\nThis reverts commit [0-9a-f]{40}[.,])', replace = 'reapply: $1$2' },
+]
+commit_parsers = [
+  { field = "breaking", pattern = "true", group = "Breaking changes" },
+  { message = "^feat[(:]", group = "Features" },
+  { message = "^fix[(:]", group = "Bug fixes" },
+  { message = "^perf[(:]", group = "Performance" },
+  { message = "^revert[(:]", group = "Reverts" },
+  { message = "^reapply[(:]", group = "Reapplied changes" },
+  { message = ".*", skip = true },
+]

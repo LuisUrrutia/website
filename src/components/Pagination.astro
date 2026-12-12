@@ -1,15 +1,19 @@
 ---
+import type { Page } from "astro";
 import IconChevronLeft from "@/assets/icons/chevron-left.svg";
 import IconChevronRight from "@/assets/icons/chevron-right.svg";
 
 interface Props {
-	currentPage: number;
-	totalPages: number;
-	baseUrl: string;
+	page: Pick<Page<unknown>, "currentPage" | "lastPage" | "url">;
+	pageUrls: string[];
 	class?: string;
 }
 
-const { currentPage, totalPages, baseUrl, class: className } = Astro.props;
+const {
+	page: { currentPage, lastPage: totalPages, url },
+	pageUrls,
+	class: className,
+} = Astro.props;
 const { t } = Astro.locals;
 
 // Generate page numbers to show
@@ -49,13 +53,6 @@ function getPageNumbers(current: number, total: number): (number | "...")[] {
 }
 
 const pageNumbers = getPageNumbers(currentPage, totalPages);
-
-function getPageUrl(page: number): string {
-	if (page === 1) {
-		return baseUrl;
-	}
-	return `${baseUrl.replace(/\/$/, "")}/page/${page}/`;
-}
 ---
 
 {totalPages > 1 && <nav
@@ -63,9 +60,9 @@ function getPageUrl(page: number): string {
 	aria-label={t("a11y.pagination")}
 >
 	{/* Previous button */}
-	{currentPage > 1 ? (
+	{url.prev ? (
 		<a
-			href={getPageUrl(currentPage - 1)}
+			href={url.prev}
 			class="text-subtitle hover:text-title focus-visible:ring-accent focus-visible:ring-offset-background hover:bg-title/5 rounded-lg px-3 py-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
 			aria-label={t("pagination.previous")}
 		>
@@ -95,7 +92,7 @@ function getPageUrl(page: number): string {
 			</span>
 		) : (
 			<a
-				href={getPageUrl(page)}
+				href={pageUrls[page - 1]}
 				class="text-subtitle hover:text-title focus-visible:ring-accent focus-visible:ring-offset-background hover:bg-title/5 min-w-[2.5rem] rounded-lg px-3 py-2 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
 			>
 				{page}
@@ -104,9 +101,9 @@ function getPageUrl(page: number): string {
 	)}
 
 	{/* Next button */}
-	{currentPage < totalPages ? (
+	{url.next ? (
 		<a
-			href={getPageUrl(currentPage + 1)}
+			href={url.next}
 			class="text-subtitle hover:text-title focus-visible:ring-accent focus-visible:ring-offset-background hover:bg-title/5 rounded-lg px-3 py-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
 			aria-label={t("pagination.next")}
 		>

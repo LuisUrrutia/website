@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import type { Page } from "astro";
 import Layout from "@/layouts/Layout.astro";
 import Navbar from "@/components/Navbar.astro";
 import Container from "@/components/Container.astro";
@@ -7,21 +7,17 @@ import Card from "@/components/Card.astro";
 import BlogEntry from "@/components/BlogEntry.astro";
 import Pagination from "@/components/Pagination.astro";
 import { BreadcrumbJsonLd } from "@/components/seo";
-import { getBlogPostPath } from "@/data/blog";
-import {
-	getLocalizedPath,
-	getLocalizedSiteUrl,
-	getSiteUrl,
-	getSlugWithoutLocale,
-} from "@/i18n";
+import { getBlogPostPath, type BlogPost } from "@/data/blog";
+import { getLocalizedSiteUrl, getSiteUrl, getSlugWithoutLocale } from "@/i18n";
 
 interface Props {
-	posts: CollectionEntry<"blog">[];
-	currentPage: number;
-	totalPages: number;
+	page: Page<BlogPost>;
+	pageUrls: string[];
+	hasAlternate: boolean;
 }
 
-const { posts, currentPage, totalPages } = Astro.props;
+const { page, pageUrls, hasAlternate } = Astro.props;
+const { data: posts } = page;
 const { t, lang } = Astro.locals;
 
 const siteUrl = getSiteUrl({ site: Astro.site, origin: Astro.url.origin });
@@ -37,12 +33,13 @@ const breadcrumbItems = [
 		url: getLocalizedSiteUrl(siteUrl, "/blog", lang),
 	},
 ];
-
-// Base URL for pagination
-const baseUrl = getLocalizedPath("/blog", lang);
 ---
 
-<Layout title={t("blog.pageTitle")} description={t("blog.pageDescription")}>
+<Layout
+	title={t("blog.pageTitle")}
+	description={t("blog.pageDescription")}
+	alternateUrls={hasAlternate ? undefined : { [lang]: page.url.current }}
+>
 	<BreadcrumbJsonLd slot="head" items={breadcrumbItems} />
 	<Navbar />
 	<Container
@@ -75,12 +72,7 @@ const baseUrl = getLocalizedPath("/blog", lang);
 				</ul>
 			)}
 
-			<Pagination
-				currentPage={currentPage}
-				totalPages={totalPages}
-				baseUrl={baseUrl}
-				class="mt-8"
-			/>
+			<Pagination page={page} pageUrls={pageUrls} class="mt-8" />
 		</Card>
 	</Container>
 </Layout>

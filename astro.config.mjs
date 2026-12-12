@@ -15,6 +15,10 @@ const serializeSitemapItem = createSitemapSerializer({
 // https://astro.build/config
 export default defineConfig({
 	site: SITE_URL,
+	experimental: {
+		incrementalBuild: true,
+		parallelPrerender: { workers: 2 },
+	},
 	// Pages build as directories, so this is the URL form the host actually serves.
 	trailingSlash: "always",
 	// Keep Astro 6's whitespace behavior; Astro 7 defaults to JSX-style compression.
@@ -63,6 +67,13 @@ export default defineConfig({
 	vite: {
 		plugins: [tailwindcss()],
 		build: {
+			cssTarget: [
+				"chrome111",
+				"edge111",
+				"firefox114",
+				"safari16.4",
+				"ios16.4",
+			],
 			// Inline assets up to 10KB (default is 4KB)
 			assetsInlineLimit: 10 * 1024,
 		},
@@ -74,8 +85,10 @@ export default defineConfig({
 	},
 
 	integrations: [
-		mdx(),
+		// BlogPostContent replaces links at render time for accessibility.
+		mdx({ optimize: { ignoreElementNames: ["a"] } }),
 		sitemap({
+			namespaces: { news: false, image: false, video: false, xhtml: true },
 			i18n: {
 				defaultLocale: "en",
 				locales: {
@@ -86,6 +99,8 @@ export default defineConfig({
 			serialize: serializeSitemapItem,
 		}),
 		(await import("@playform/compress")).default({
+			// Astro already encodes these responsive images at the requested quality.
+			Exclude: [(file) => /[\\/]_astro[\\/].*\.(?:avif|webp)$/.test(file)],
 			CSS: true,
 			HTML: {
 				"html-minifier-terser": {
@@ -98,9 +113,6 @@ export default defineConfig({
 			JSON: true,
 			SVG: true,
 		}),
-		compressor({
-			brotli: true,
-			gzip: true,
-		}),
+		compressor(),
 	],
 });
