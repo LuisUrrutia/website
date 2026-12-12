@@ -1,0 +1,13 @@
+---
+import type { GetStaticPathsOptions, InferGetStaticPropsType } from "astro";
+import BlogPage from "@/views/BlogPage.astro";
+import { getBlogPageStaticPaths } from "@/data/blog";
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+	return getBlogPageStaticPaths("es", paginate);
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+---
+
+<BlogPage {...Astro.props} />

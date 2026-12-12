@@ -180,13 +180,13 @@ translationSlug: "post-slug" # optional, links translations across locales
 ```typescript
 import {
 	getBlogPosts,
-	getPaginatedBlogPosts,
+	getBlogPageStaticPaths,
 	getBlogPostStaticPaths,
 	POSTS_PER_PAGE,
 } from "@/data/blog";
 
 const posts = await getBlogPosts("en");
-const { posts, currentPage, totalPages } = await getPaginatedBlogPosts("en", 1);
+const paths = await getBlogPageStaticPaths("en", paginate);
 ```
 
 **MDX component overrides**: `BlogPostContent.astro` renders each post and supplies the `a` override to `<Content>`. It automatically adds `target="_blank"` and screen reader text to external links.
@@ -214,8 +214,6 @@ text-primary      text-secondary
 **Dark mode**: Never use Tailwind's `dark:` prefix. Use `[data-theme="dark"]` or `:global([data-theme="dark"])` in scoped styles.
 
 **Custom CSS properties**: `--spin-duration`, `--shadow-soft`
-
-**Custom Tailwind utility**: `scrollbar-gutter-stable` (defined in `src/styles/utilities.css`)
 
 ### External Links
 

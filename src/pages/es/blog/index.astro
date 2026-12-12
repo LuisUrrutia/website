@@ -1,8 +1,0 @@
----
-import BlogPage from "@/views/BlogPage.astro";
-import { getPaginatedBlogPosts } from "@/data/blog";
-
-const { posts, currentPage, totalPages } = await getPaginatedBlogPosts("es");
----
-
-<BlogPage posts={posts} currentPage={currentPage} totalPages={totalPages} />
