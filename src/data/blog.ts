@@ -1,3 +1,4 @@
+import { hash } from "node:crypto";
 import type { PaginateFunction } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import {
@@ -7,6 +8,10 @@ import {
 	getSlugWithoutLocale,
 	type Locale,
 } from "@/i18n";
+import middleware from "@/middleware.ts?raw";
+
+// Astro skips middleware when restoring a cached page.
+const middlewareDigest = hash("sha256", middleware);
 
 /** Number of blog posts to display per page */
 export const POSTS_PER_PAGE = 10;
@@ -60,7 +65,12 @@ export async function getBlogPageStaticPaths(
 			// format() changes links only. The rest parameter must match the published URL.
 			params: { page: page.url.current.slice(base.length, -1) || undefined },
 			props: { page, pageUrls, hasAlternate },
-			cacheKey: JSON.stringify([pageUrls, hasAlternate, entries]),
+			cacheKey: JSON.stringify([
+				middlewareDigest,
+				pageUrls,
+				hasAlternate,
+				entries,
+			]),
 		};
 	});
 }
@@ -88,7 +98,7 @@ export async function getBlogPostStaticPaths(locale: Locale) {
 			cacheKey:
 				post.digest == null
 					? undefined
-					: JSON.stringify([post.digest, translatedPost?.id]),
+					: JSON.stringify([middlewareDigest, post.digest, translatedPost?.id]),
 		};
 	});
 }

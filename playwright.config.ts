@@ -14,6 +14,7 @@ export default defineConfig({
 		{ name: "desktop", use: { ...devices["Desktop Chrome"] } },
 		{
 			name: "mobile",
+			testIgnore: "**/blog-build.spec.ts",
 			use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" },
 		},
 	],
