@@ -64,6 +64,30 @@ test("an unreleased feature and its revert cancel each other", () => {
 	expect(notes).not.toContain("Reverts");
 });
 
+test("reapplying a published revert releases a patch", () => {
+	run("git", "revert", "--no-edit", "HEAD");
+	run("git", "tag", "v2.14.6");
+
+	run("git", "revert", "--no-edit", "HEAD");
+
+	expect(cliff("--bumped-version")).toBe("v2.14.7");
+	expect(cliff("--bump")).toContain("initial site");
+});
+
+test("reapplying an unreleased feature restores its minor release", () => {
+	writeFileSync(join(repository, "index.html"), "New feature");
+	run("git", "commit", "-am", "feat: add a section");
+	run("git", "revert", "--no-edit", "HEAD");
+
+	run("git", "revert", "--no-edit", "HEAD");
+
+	expect(cliff("--bumped-version")).toBe("v2.15.0");
+	const notes = cliff("--bump");
+	expect(notes).toContain("Add a section");
+	expect(notes).not.toContain("Reverts");
+	expect(notes).not.toContain("Reapplied changes");
+});
+
 test.each([
 	["chore(deps): update tooling", "v2.14.5"],
 	["docs: clarify setup", "v2.14.5"],

@@ -28,7 +28,7 @@ for (const [id, message] of commits) {
 	if (skipped.has(id)) continue;
 
 	const target = message.match(
-		/^(?:Revert "|revert[(:])[^\n]*\n\nThis reverts commit ([a-f0-9]{40})[.,]/,
+		/^(?:Revert "|Reapply "|revert[(:])[^\n]*\n\nThis reverts commit ([a-f0-9]{40})[.,]/,
 	)?.[1];
 	if (target && commits.has(target)) {
 		skipped.add(id);

@@ -19,6 +19,7 @@ conventional_commits = true
 filter_unconventional = true
 commit_preprocessors = [
   { pattern = '^Revert "(.+)"(\n\nThis reverts commit [0-9a-f]{40}[.,])', replace = 'revert: $1$2' },
+  { pattern = '^Reapply "(.+)"(\n\nThis reverts commit [0-9a-f]{40}[.,])', replace = 'reapply: $1$2' },
 ]
 commit_parsers = [
   { field = "breaking", pattern = "true", group = "Breaking changes" },
@@ -26,5 +27,6 @@ commit_parsers = [
   { message = "^fix[(:]", group = "Bug fixes" },
   { message = "^perf[(:]", group = "Performance" },
   { message = "^revert[(:]", group = "Reverts" },
+  { message = "^reapply[(:]", group = "Reapplied changes" },
   { message = ".*", skip = true },
 ]
