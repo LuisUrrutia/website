@@ -26,12 +26,12 @@
     "yaml": "2.9.1"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/mdx": "^8.2.0",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "@playform/compress": "^0.2.6",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "7.4.14",
+    "astro": "7.5.0",
     "astro-og-canvas": "^0.13.3",
     "canvaskit-wasm": "^0.42.0",
     "sharp": "^0.35.6",
