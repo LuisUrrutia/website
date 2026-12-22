@@ -55,7 +55,7 @@ const newTabAttributes = getNewTabLinkAttributes();
 			]}
 			aria-hidden="true"
 		>
-			{[0, 1].map((iteration) => <div class="marquee-content">
+			{[0, 1].map(() => <div class="marquee-content">
 				{companies.map((company, index) => (
 					<>
 						{index > 0 && <IconGitCommit class="marquee-separator" />}
@@ -71,7 +71,7 @@ const newTabAttributes = getNewTabLinkAttributes();
 								class="marquee-logo marquee-logo--light"
 								width={company.width}
 								height="28"
-								loading={iteration === 0 ? "eager" : "lazy"}
+								loading="lazy"
 								decoding="async"
 							/>
 							<img

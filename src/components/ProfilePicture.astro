@@ -14,8 +14,9 @@ const HEIGHT = 252;
 const VERTICAL_WIDTH = 205;
 
 // Cover cropping needs 252 source pixels per DPR, even when the visible width shrinks.
+// Capped at 2x: this is the mobile LCP image, and a 3x file delays it.
 const HORIZONTAL_WIDTH = 600;
-const HORIZONTAL_WIDTHS = [600, 1200, 1800];
+const HORIZONTAL_WIDTHS = [600, 1200];
 const HORIZONTAL_SIZES = "600px";
 
 // Vertical photo widths (lg and above):

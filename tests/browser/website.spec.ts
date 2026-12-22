@@ -223,3 +223,34 @@ test("article links and screenshots work on the built page", async ({
 	await disclosure.locator("summary").click();
 	await expect(disclosure).toHaveAttribute("open", "");
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+	test(`home downloads only ${colorScheme} logos and warms hidden tech icons`, async ({
+		page,
+	}) => {
+		const requested = new Set<string>();
+		page.on("request", (request) =>
+			requested.add(new URL(request.url()).pathname),
+		);
+		const inactive = colorScheme === "light" ? "dark" : "light";
+		// Tech icons are named after their own color, company logos after the theme.
+		const inactiveAssets = [
+			`/tech/aws-${colorScheme}.svg`,
+			`/tech/astro-${colorScheme}.svg`,
+			`/companies/rappi-${inactive}.svg`,
+			`/companies/socotra-${inactive}.svg`,
+		];
+		await page.emulateMedia({ colorScheme });
+
+		await page.goto("/");
+
+		await expect.poll(() => requested.has("/tech/figma.svg")).toBe(true);
+		await expect
+			.poll(() => requested.has(`/companies/socotra-${colorScheme}.svg`))
+			.toBe(true);
+		await expect(page.locator(".stack-item").last()).toBeHidden();
+		await page.waitForLoadState("networkidle");
+		expect(inactiveAssets.filter((path) => requested.has(path))).toEqual([]);
+		expect([...requested].filter((path) => path.endsWith(".js"))).toEqual([]);
+	});
+}

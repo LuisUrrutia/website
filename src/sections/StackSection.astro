@@ -93,7 +93,6 @@ technologies.forEach((technology, index) => {
 					icon={tech.icon}
 					colorMode={tech.colorMode}
 					experienceText={formatExperience(tech.experience, t)}
-					loading={index < initialVisible ? "eager" : "lazy"}
 				/>
 			</li>)}
 		</ul>

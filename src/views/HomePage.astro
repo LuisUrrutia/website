@@ -33,13 +33,6 @@ const posts = (await getBlogPosts(lang))
 		href: getBlogPostPath(post, lang),
 		slug: getSlugWithoutLocale(post.id),
 	}));
-
-// Icons behind "View more" are fetched ahead of the click so expanding is instant.
-const hiddenTechIcons = technologies
-	.slice(STACK_INITIAL_VISIBLE)
-	.flatMap(({ icon }) =>
-		typeof icon === "string" ? [icon] : [icon.light, icon.dark],
-	);
 ---
 
 <Layout ogImageAlt={t("meta.ogImageAlt")}>
@@ -49,9 +42,6 @@ const hiddenTechIcons = technologies
 			jobTitle={t("meta.jobTitle")}
 			description={description}
 		/>
-		{hiddenTechIcons.map((href) => (
-			<link rel="prefetch" href={href} as="image" />
-		))}
 	</Fragment>
 	<Navbar />
 	<Container
@@ -79,3 +69,12 @@ const hiddenTechIcons = technologies
 		<ContactSection contactHref={contactHref} socials={socials} />
 	</Container>
 </Layout>
+
+<script>
+	// Astro stops inlining component scripts that share a module, so warm both here.
+	import { warmDeferredImages } from "@/lib/deferred-images";
+
+	document
+		.querySelectorAll<HTMLElement>(".marquee-container, .stack-section")
+		.forEach(warmDeferredImages);
+</script>
