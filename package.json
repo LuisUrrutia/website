@@ -23,6 +23,7 @@
   },
   "overrides": {
     "css-what": "8.1.0",
+    "domutils": "4.1.2",
     "yaml": "2.9.1"
   },
   "dependencies": {
@@ -62,6 +63,7 @@
   },
   "x-securityOverrideNotes": {
     "css-what": "Use the patched selector parser until svgo and css-select accept 8.1.0",
+    "domutils": "Use the patched DOM traversal until svgo accepts css-select 7, which requires domutils 4",
     "yaml": "Keep the recursive merge limit while yaml-language-server pins 2.8.3"
   }
 }
