@@ -43,7 +43,6 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@playwright/test": "1.66.0",
     "@prettier/plugin-oxc": "0.2.5",
-    "astro-compressor": "^2.0.1",
     "badge-maker": "6.0.0",
     "git-cliff": "2.14.2",
     "husky": "^9.1.7",
