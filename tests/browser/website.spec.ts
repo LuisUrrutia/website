@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { companies } from "@/data/companies";
+
 test("first Spanish visit resolves the translated article", async ({
 	browser,
 	baseURL,
@@ -245,25 +247,26 @@ for (const colorScheme of ["light", "dark"] as const) {
 		page.on("request", (request) =>
 			requested.add(new URL(request.url()).pathname),
 		);
-		const inactive = colorScheme === "light" ? "dark" : "light";
 		// Tech icons are named after their own color, company logos after the theme.
-		const inactiveAssets = [
+		const inactiveTechIcons = [
 			`/tech/aws-${colorScheme}.svg`,
 			`/tech/astro-${colorScheme}.svg`,
-			`/companies/rappi-${inactive}.svg`,
-			`/companies/socotra-${inactive}.svg`,
 		];
+		const activeLogos = companies
+			.map(({ logo, logoDark }) => (colorScheme === "light" ? logo : logoDark))
+			.sort();
+		const requestedLogos = (): string[] =>
+			[...requested].filter((path) => path.startsWith("/companies/")).sort();
 		await page.emulateMedia({ colorScheme });
 
 		await page.goto("/");
 
 		await expect.poll(() => requested.has("/tech/figma.svg")).toBe(true);
-		await expect
-			.poll(() => requested.has(`/companies/socotra-${colorScheme}.svg`))
-			.toBe(true);
+		await expect.poll(requestedLogos).toEqual(activeLogos);
 		await expect(page.locator(".stack-item").last()).toBeHidden();
 		await page.waitForLoadState("networkidle");
-		expect(inactiveAssets.filter((path) => requested.has(path))).toEqual([]);
+		expect(requestedLogos()).toEqual(activeLogos);
+		expect(inactiveTechIcons.filter((path) => requested.has(path))).toEqual([]);
 		expect([...requested].filter((path) => path.endsWith(".js"))).toEqual([]);
 	});
 }
