@@ -31,7 +31,7 @@
 - **SEO:** Canonical URLs, Open Graph, Twitter Cards, generated OG images, and a sitemap with hreflang support. JSON-LD covers Person, WebSite, ProfilePage, BlogPosting, and BreadcrumbList schemas.
 - **Dark mode:** A three-state theme toggle for auto, light, and dark modes. A blocking script prevents the wrong theme from flashing during page load.
 - **Accessibility:** Skip links, ARIA labels, visible focus indicators, `prefers-reduced-motion` support, and screen reader announcements.
-- **Performance:** Zero JavaScript by default, inlined CSS, a subsetted variable font, Brotli and gzip compression, and lazy-loaded AVIF/WebP images with responsive `srcset` values.
+- **Performance:** Zero JavaScript by default, inlined CSS, a subsetted variable font, and lazy-loaded AVIF/WebP images with responsive `srcset` values.
 - **View Transitions:** Native CSS transitions with lazy `view-transition-name` assignment for smooth page navigation.
 
 ## Tech Stack
@@ -58,13 +58,12 @@
 
 ### Build Pipeline
 
-| Step                                                           | Description                                      |
-| -------------------------------------------------------------- | ------------------------------------------------ |
-| [Astro](https://astro.build/)                                  | Static page generation with inlined CSS          |
-| [astro-og-canvas](https://github.com/delucis/astro-og-canvas)  | Build-time OG image generation per blog post     |
-| [@playform/compress](https://github.com/PlayForm/Compress)     | HTML, CSS, JS, JSON, SVG, and image minification |
-| [astro-compressor](https://github.com/sondr3/astro-compressor) | Brotli and gzip pre-compression                  |
-| [SVGO](https://svgo.dev/)                                      | SVG optimization through `@playform/compress`    |
+| Step                                                          | Description                                      |
+| ------------------------------------------------------------- | ------------------------------------------------ |
+| [Astro](https://astro.build/)                                 | Static page generation with inlined CSS          |
+| [astro-og-canvas](https://github.com/delucis/astro-og-canvas) | Build-time OG image generation per blog post     |
+| [@playform/compress](https://github.com/PlayForm/Compress)    | HTML, CSS, JS, JSON, SVG, and image minification |
+| [SVGO](https://svgo.dev/)                                     | SVG optimization through `@playform/compress`    |
 
 ### CI/CD
 

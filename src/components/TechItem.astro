@@ -6,8 +6,6 @@ interface Props {
 	icon: string | ThemedIcon;
 	colorMode?: ColorMode;
 	experienceText: string;
-	/** Image loading strategy. Use "eager" for above-the-fold items. */
-	loading?: "lazy" | "eager";
 	class?: string;
 }
 
@@ -16,7 +14,6 @@ const {
 	icon,
 	colorMode = "keep",
 	experienceText,
-	loading = "lazy",
 	class: className,
 } = Astro.props;
 
@@ -38,7 +35,7 @@ const isAutoColor = !isThemedIcon && colorMode === "auto";
 					class="tech-icon tech-icon-light absolute inset-0 size-12 object-contain"
 					width="48"
 					height="48"
-					loading={loading}
+					loading="lazy"
 					decoding="async"
 				/>
 				{/* Dark theme icon - decorative duplicate, empty alt */}
@@ -48,7 +45,7 @@ const isAutoColor = !isThemedIcon && colorMode === "auto";
 					class="tech-icon tech-icon-dark absolute inset-0 size-12 object-contain"
 					width="48"
 					height="48"
-					loading={loading}
+					loading="lazy"
 					decoding="async"
 					aria-hidden="true"
 				/>
@@ -63,7 +60,7 @@ const isAutoColor = !isThemedIcon && colorMode === "auto";
 				]}
 				width="48"
 				height="48"
-				loading={loading}
+				loading="lazy"
 				decoding="async"
 			/>
 		)}

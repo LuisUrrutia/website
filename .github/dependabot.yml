@@ -20,7 +20,6 @@ updates:
         patterns:
           - "@astrojs/*"
           - "astro"
-          - "astro-compressor"
           - "astro-og-canvas"
         update-types:
           - "minor"

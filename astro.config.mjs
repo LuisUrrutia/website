@@ -2,7 +2,6 @@
 import { defineConfig, fontProviders } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
-import compressor from "astro-compressor";
 import sitemap from "@astrojs/sitemap";
 import { createSitemapSerializer } from "./src/integrations/sitemap-hreflang";
 
@@ -113,6 +112,5 @@ export default defineConfig({
 			JSON: true,
 			SVG: true,
 		}),
-		compressor(),
 	],
 });

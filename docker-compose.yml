@@ -9,7 +9,7 @@ services:
     environment:
       - SERVER_PORT=80
       - SERVER_ROOT=/public
-      - SERVER_COMPRESSION_STATIC=true
+      - SERVER_COMPRESSION=true
       - SERVER_LOG_LEVEL=info
       - SERVER_CONFIG_FILE=/config.toml
     restart: unless-stopped
