@@ -75,6 +75,6 @@ const posts = (await getBlogPosts(lang))
 	import { warmDeferredImages } from "@/lib/deferred-images";
 
 	document
-		.querySelectorAll<HTMLElement>(".marquee-container, .stack-section")
+		.querySelectorAll<HTMLElement>(".marquee-track, .stack-section")
 		.forEach(warmDeferredImages);
 </script>

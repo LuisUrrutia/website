@@ -1,24 +1,32 @@
 function loadThemeImages(container: HTMLElement): void {
+	if (getComputedStyle(container).display === "none") return;
+
 	container
 		.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')
 		.forEach((image) => {
-			// The inactive theme variant stays lazy until a theme change displays it.
 			if (getComputedStyle(image).display !== "none") image.loading = "eager";
 		});
 }
 
-/** Fetch a container's lazy images on user intent, or once the page has loaded. */
+/**
+ * Fetch a container's lazy images for the active theme on user intent, or once
+ * the page has loaded. Theme changes then fetch the newly active variants.
+ */
 export function warmDeferredImages(container: HTMLElement): void {
-	const intent = new AbortController();
+	const pending = new AbortController();
 	const warm = (): void => {
-		intent.abort();
+		pending.abort();
 		loadThemeImages(container);
+		new MutationObserver(() => loadThemeImages(container)).observe(
+			document.documentElement,
+			{ attributeFilter: ["data-theme"] },
+		);
 	};
 
 	for (const type of ["pointerenter", "focusin"]) {
-		container.addEventListener(type, warm, { signal: intent.signal });
+		container.addEventListener(type, warm, { signal: pending.signal });
 	}
 
 	if (document.readyState === "complete") warm();
-	else window.addEventListener("load", warm, { signal: intent.signal });
+	else window.addEventListener("load", warm, { signal: pending.signal });
 }

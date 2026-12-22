@@ -72,6 +72,19 @@ test("hero reserves its intended image height", async ({ page }) => {
 	expect(sourceHeight).toBeGreaterThanOrEqual(252);
 });
 
+test("mobile hero photo is capped at 2x density", async ({ page }) => {
+	await page.goto("/");
+	const candidates = await page
+		.locator('#hero picture source[media="(max-width: 1023px)"]')
+		.evaluateAll((sources: HTMLSourceElement[]) =>
+			sources.map((source) => source.srcset.match(/\d+w/g)),
+		);
+	expect(candidates).toEqual([
+		["600w", "1200w"],
+		["600w", "1200w"],
+	]);
+});
+
 test("company links expose visible keyboard focus", async ({ page }) => {
 	await page.goto("/");
 	const company = page.getByRole("link", {
@@ -252,5 +265,62 @@ for (const colorScheme of ["light", "dark"] as const) {
 		await page.waitForLoadState("networkidle");
 		expect(inactiveAssets.filter((path) => requested.has(path))).toEqual([]);
 		expect([...requested].filter((path) => path.endsWith(".js"))).toEqual([]);
+	});
+}
+
+test("changing the theme warms the newly active hidden tech icons", async ({
+	page,
+}) => {
+	await page.emulateMedia({ colorScheme: "light" });
+	await page.goto("/");
+	const darkIcon = page.waitForRequest("**/tech/aws-light.svg");
+
+	await page.emulateMedia({ colorScheme: "dark" });
+
+	await darkIcon;
+	await expect(page.locator(".stack-item").last()).toBeHidden();
+});
+
+test("reduced motion skips the hidden company logos", async ({ page }) => {
+	const requested: string[] = [];
+	page.on("request", (request) => requested.push(request.url()));
+	await page.emulateMedia({ reducedMotion: "reduce" });
+
+	await page.goto("/");
+	await expect
+		.poll(() => requested.some((url) => url.endsWith("/tech/figma.svg")))
+		.toBe(true);
+	await page.waitForLoadState("networkidle");
+
+	expect(requested.filter((url) => url.includes("/companies/"))).toEqual([]);
+});
+
+for (const intent of ["pointer", "keyboard"] as const) {
+	test(`${intent} intent warms hidden tech icons before page load`, async ({
+		page,
+	}) => {
+		let releaseHero = (): void => undefined;
+		const heroHeld = new Promise<void>((resolve) => {
+			releaseHero = resolve;
+		});
+		await page.route("**/_astro/me-*", async (route) => {
+			await heroHeld;
+			await route.continue();
+		});
+		const requested: string[] = [];
+		page.on("request", (request) => requested.push(request.url()));
+		const hasHiddenIcon = (): boolean =>
+			requested.some((url) => url.endsWith("/tech/figma.svg"));
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		const heading = page.locator("#stack-heading");
+		await heading.scrollIntoViewIfNeeded();
+		expect(hasHiddenIcon()).toBe(false);
+
+		if (intent === "pointer") await heading.hover();
+		else await page.locator(".stack-filter").first().focus();
+
+		await expect.poll(hasHiddenIcon).toBe(true);
+		expect(await page.evaluate(() => document.readyState)).toBe("interactive");
+		releaseHero();
 	});
 }
