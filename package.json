@@ -42,7 +42,7 @@
     "@astrojs/check": "^0.9.12",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@prettier/plugin-oxc": "0.2.5",
     "badge-maker": "6.0.0",
     "git-cliff": "2.14.2",
